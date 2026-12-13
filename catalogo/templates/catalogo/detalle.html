@@ -19,11 +19,19 @@
 
         {% if juego.stock > 0 %}
             <h5>Realizar Pedido (Retiro en tienda)</h5>
-            <form method="post" novalidate>
-                {% csrf_token %}
-                {{ form.as_p }}
-                <button type="submit" class="btn btn-success">Confirmar Pedido</button>
-            </form>
+            {% if user.is_authenticated %}
+                <p class="text-muted">Pedido a nombre de {{ user.get_full_name|default:user.username }} ({{ user.email }})</p>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-success">Confirmar Pedido</button>
+                </form>
+            {% else %}
+                <div class="alert alert-warning">
+                    Para hacer un pedido debes <a href="{% url 'login' %}?next={{ request.path }}">iniciar sesión</a>
+                    o <a href="{% url 'registro' %}">crear una cuenta</a>.
+                </div>
+            {% endif %}
         {% else %}
             <div class="alert alert-danger fw-bold">Agotado - Sin stock disponible</div>
         {% endif %}
