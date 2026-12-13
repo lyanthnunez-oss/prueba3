@@ -1,8 +1,10 @@
 from django.contrib.auth import login
-from django.db import transaction
+from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import ValidationError
 from django.shortcuts import render, get_object_or_404, redirect
 from .forms import PedidoForm, RegistroForm
 from .models import Juego, Categoria, Pedido
+from .reglas import crear_pedido
 
 def inicio(request):
     juegos = Juego.objects.filter(disponible=True)
@@ -25,16 +27,22 @@ def inicio(request):
 def detalle_juego(request, juego_id):
     juego = get_object_or_404(Juego, id=juego_id, disponible=True)
 
-    if request.method == 'POST' and juego.stock > 0:
+    if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
         form = PedidoForm(request.POST, juego=juego)
-        if form.is_valid():
-            with transaction.atomic():
-                pedido = form.save(commit=False)
-                pedido.juego = juego
-                pedido.save()
-                juego.stock -= pedido.cantidad
-                juego.save()
-            return redirect('comprobante', codigo=pedido.codigo)
+        if juego.stock > 0 and form.is_valid():
+            try:
+                pedido = crear_pedido(
+                    request.user,
+                    juego,
+                    form.cleaned_data['telefono'],
+                    form.cleaned_data['cantidad'],
+                )
+            except ValidationError as error:
+                form.add_error('cantidad', error)
+            else:
+                return redirect('comprobante', codigo=pedido.codigo)
     else:
         form = PedidoForm(juego=juego)
 
