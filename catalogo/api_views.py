@@ -12,4 +12,11 @@ class JuegoViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
     http_method_names = ['get', 'head', 'options']
 
     def get_queryset(self):
-        return Juego.objects.select_related('categoria').filter(disponible=True).order_by('id')
+        juegos = Juego.objects.select_related('categoria').filter(disponible=True).order_by('id')
+        categoria = self.request.query_params.get('categoria')
+        buscar = self.request.query_params.get('buscar')
+        if categoria:
+            juegos = juegos.filter(categoria_id=categoria)
+        if buscar:
+            juegos = juegos.filter(nombre__icontains=buscar)
+        return juegos
