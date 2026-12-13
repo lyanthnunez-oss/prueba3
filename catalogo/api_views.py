@@ -1,6 +1,7 @@
 from rest_framework import mixins, viewsets
-from .models import Categoria, Juego
-from .serializers import CategoriaSerializer, JuegoSerializer
+from rest_framework.permissions import IsAuthenticated
+from .models import Categoria, Juego, Pedido
+from .serializers import CategoriaSerializer, JuegoSerializer, PedidoSerializer
 
 class CategoriaViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     queryset = Categoria.objects.all()
@@ -20,3 +21,14 @@ class JuegoViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
         if buscar:
             juegos = juegos.filter(nombre__icontains=buscar)
         return juegos
+
+class PedidoViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin, viewsets.GenericViewSet):
+    serializer_class = PedidoSerializer
+    permission_classes = [IsAuthenticated]
+    http_method_names = ['get', 'post', 'head', 'options']
+
+    def get_queryset(self):
+        return (Pedido.objects
+                .filter(usuario=self.request.user)
+                .select_related('juego')
+                .order_by('-fecha_hora'))
