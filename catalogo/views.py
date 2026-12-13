@@ -1,4 +1,5 @@
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import ValidationError
 from django.shortcuts import render, get_object_or_404, redirect
@@ -48,8 +49,9 @@ def detalle_juego(request, juego_id):
 
     return render(request, 'catalogo/detalle.html', {'juego': juego, 'form': form})
 
+@login_required
 def comprobante(request, codigo):
-    pedido = get_object_or_404(Pedido, codigo=codigo)
+    pedido = get_object_or_404(Pedido, codigo=codigo, usuario=request.user)
     return render(request, 'catalogo/comprobante.html', {'pedido': pedido})
 
 def registro(request):
