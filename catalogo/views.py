@@ -66,3 +66,11 @@ def registro(request):
     else:
         form = RegistroForm()
     return render(request, 'catalogo/registro.html', {'form': form})
+
+@login_required
+def mis_pedidos(request):
+    pedidos = (Pedido.objects
+               .filter(usuario=request.user)
+               .select_related('juego')
+               .order_by('-fecha_hora'))
+    return render(request, 'catalogo/mis_pedidos.html', {'pedidos': pedidos})
