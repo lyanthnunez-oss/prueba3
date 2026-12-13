@@ -5,4 +5,5 @@ urlpatterns = [
     path('', views.inicio, name='inicio'),
     path('juego/<int:juego_id>/', views.detalle_juego, name='detalle_juego'),
     path('comprobante/<str:codigo>/', views.comprobante, name='comprobante'),
+    path('registro/', views.registro, name='registro'),
 ]
