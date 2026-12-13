@@ -1,6 +1,7 @@
 import uuid
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.conf import settings
 
 class Categoria(models.Model):
     nombre = models.CharField(max_length=100, unique=True)
@@ -30,6 +31,7 @@ class Pedido(models.Model):
     telefono = models.CharField(max_length=20)
     cantidad = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
     fecha_hora = models.DateTimeField(auto_now_add=True)
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='pedidos', null=True)
 
     def save(self, *args, **kwargs):
         if not self.codigo:
