@@ -1,0 +1,38 @@
+{% extends 'catalogo/base.html' %}
+{% load formato_clp %}
+
+{% block title %}Mis pedidos{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">Mis pedidos</h2>
+{% if pedidos %}
+<div class="table-responsive bg-white rounded shadow-sm">
+    <table class="table table-striped mb-0">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Juego</th>
+                <th>Cantidad</th>
+                <th>Total</th>
+                <th>Fecha</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pedido in pedidos %}
+            <tr>
+                <td>{{ pedido.codigo }}</td>
+                <td>{{ pedido.juego.nombre }}</td>
+                <td>{{ pedido.cantidad }}</td>
+                <td>{{ pedido.total|clp }}</td>
+                <td>{{ pedido.fecha_hora|date:"d/m/Y H:i" }}</td>
+                <td><a class="btn btn-sm btn-outline-primary" href="{% url 'comprobante' pedido.codigo %}">Comprobante</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">Aún no has hecho pedidos.</div>
+{% endif %}
+{% endblock %}
